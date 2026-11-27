@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\MemoireController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -32,6 +33,12 @@ Route::middleware('auth')->group(function () {
     Route::get('/dashboard/etudiant', fn () => view('dashboards.etudiant'))
         ->middleware('role:etudiant')
         ->name('dashboard.etudiant');
+
+    Route::middleware('role:etudiant')->group(function () {
+        Route::get('/mes-memoires', [MemoireController::class, 'index'])->name('memoires.index');
+        Route::get('/memoires/nouveau', [MemoireController::class, 'create'])->name('memoires.create');
+        Route::post('/memoires', [MemoireController::class, 'store'])->name('memoires.store');
+    });
 
     Route::get('/dashboard/encadreur', fn () => view('dashboards.encadreur'))
         ->middleware('role:encadreur')

@@ -10,9 +10,8 @@
 
     <h2>Mes actions</h2>
     <ul>
-        <li>Déposer un nouveau mémoire (à venir)</li>
-        <li>Suivre mes dépôts et motifs de rejet (à venir)</li>
-        <li>Consulter le catalogue des mémoires validés (à venir)</li>
+        <li><a href="{{ route('memoires.create') }}">Déposer un nouveau mémoire (PDF)</a></li>
+        <li><a href="{{ route('memoires.index') }}">Suivre mes dépôts et motifs de rejet</a></li>
     </ul>
 
     <form method="POST" action="{{ route('logout') }}">
