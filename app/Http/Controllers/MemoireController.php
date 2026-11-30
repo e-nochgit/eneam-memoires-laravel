@@ -25,6 +25,61 @@ class MemoireController extends Controller
         return view('memoires.index', compact('memoires'));
     }
 
+    public function catalogue(Request $request): View
+    {
+        $filieres = Filiere::where('est_active', true)->orderBy('id')->get();
+        $filiereId = $request->query('filiere_id');
+        $recherche = trim((string) $request->query('q', ''));
+
+        $mots = preg_split('/\s+/u', mb_strtolower($recherche), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+
+        $query = Memoire::with(['etudiant', 'encadreur', 'filiere', 'anneeAcademique'])
+            ->where('statut', Memoire::STATUT_VALIDE)
+            ->where('acces_restreint', false)
+            ->where(function ($q) {
+                $q->whereNull('date_embargo')
+                    ->orWhere('date_embargo', '<=', now()->toDateString());
+            })
+            ->when($filiereId, fn ($q) => $q->where('filiere_id', $filiereId));
+
+        if (! empty($mots)) {
+            $query->where(function ($sub) use ($mots) {
+                foreach ($mots as $mot) {
+                    $like = '%' . $mot . '%';
+                    $sub->orWhere('titre', 'like', $like)
+                        ->orWhere('resume', 'like', $like)
+                        ->orWhere('mots_cles', 'like', $like);
+                }
+            });
+        }
+
+        $memoires = $query->latest()->get();
+
+        // Trie les résultats pour placer en tête ceux qui contiennent le plus de mots saisis
+        if (! empty($mots)) {
+            $memoires = $memoires->sortByDesc(function (Memoire $memoire) use ($mots) {
+                $texte = mb_strtolower(
+                    ($memoire->titre ?? '') . ' ' .
+                    ($memoire->mots_cles ?? '') . ' ' .
+                    ($memoire->resume ?? '')
+                );
+
+                $score = 0;
+                foreach ($mots as $mot) {
+                    if (mb_strpos($texte, $mot) !== false) {
+                        $score++;
+                    }
+                }
+
+                return $score;
+            })->values();
+        }
+
+        return view('memoires.catalogue', compact('memoires', 'filieres', 'filiereId', 'recherche'));
+    }
+
+    
+
     public function create(Request $request): View
     {
         $filieres = Filiere::where('est_active', true)->orderBy('id')->get();
@@ -37,6 +92,8 @@ class MemoireController extends Controller
 
         return view('memoires.create', compact('filieres', 'annees', 'encadreurs'));
     }
+
+    
 
     public function store(Request $request): RedirectResponse
     {

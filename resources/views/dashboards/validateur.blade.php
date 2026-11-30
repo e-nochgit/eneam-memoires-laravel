@@ -2,17 +2,16 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <title>Espace Validateur — Mémoires ENEAM</title>
+    <title>Espace Bibliothèque / Secrétariat — ENEAM</title>
 </head>
 <body>
-    <h1>Espace Validateur (Bibliothèque / Commission)</h1>
+    <h1>Espace Bibliothèque / Secrétariat</h1>
     <p>Bienvenue {{ auth()->user()->name }}</p>
 
-    <h2>Circuit de validation</h2>
+    <h2>Actions</h2>
     <ul>
-        <li>Mémoires en attente de vérification (à venir)</li>
-        <li>Valider ou rejeter avec motif (à venir)</li>
-        <li>Gérer les embargos et accès restreints (à venir)</li>
+        <li><a href="{{ route('validations.index') }}">Parcourir les filières et valider / rejeter les mémoires</a></li>
+        <li><a href="{{ route('validations.create') }}">Enregistrer un mémoire directement</a></li>
     </ul>
 
     <form method="POST" action="{{ route('logout') }}">

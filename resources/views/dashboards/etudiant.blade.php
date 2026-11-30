@@ -12,6 +12,7 @@
     <ul>
         <li><a href="{{ route('memoires.create') }}">Déposer un nouveau mémoire (PDF)</a></li>
         <li><a href="{{ route('memoires.index') }}">Suivre mes dépôts et motifs de rejet</a></li>
+        <li><a href="{{ route('memoires.catalogue') }}">Consulter les anciens mémoires</a></li>
     </ul>
 
     <form method="POST" action="{{ route('logout') }}">
