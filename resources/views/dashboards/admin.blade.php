@@ -1,28 +1,49 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <title>Administration — Mémoires ENEAM</title>
-</head>
-<body>
-    <h1>Administration — Mémoires ENEAM</h1>
-    <p>Bienvenue {{ auth()->user()->name }}</p>
+<x-layout title="Administration — Mémoires ENEAM">
+    <div class="page-header">
+        <div>
+            <h1>Tableau de bord Administration</h1>
+            <p class="page-subtitle">Bienvenue <strong>{{ auth()->user()->name }}</strong> — Gestion des comptes, rôles et suivi global</p>
+        </div>
+    </div>
 
-    <h2>Aperçu rapide</h2>
-    <ul>
-        <li>Utilisateurs inscrits : <strong>{{ $stats['total_users'] ?? 0 }}</strong> (Étudiants : {{ $stats['etudiants'] ?? 0 }} | Encadreurs : {{ $stats['encadreurs'] ?? 0 }} | Validateurs : {{ $stats['validateurs'] ?? 0 }})</li>
-        <li>Mémoires enregistrés : <strong>{{ $stats['total_memoires'] ?? 0 }}</strong> (Validés : {{ $stats['memoires_valides'] ?? 0 }})</li>
-    </ul>
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-label">Utilisateurs inscrits</div>
+            <div class="stat-value">{{ $stats['total_users'] ?? 0 }}</div>
+        </div>
+        <div class="stat-card accent">
+            <div class="stat-label">Étudiants / Encadreurs</div>
+            <div class="stat-value">{{ ($stats['etudiants'] ?? 0) }} / {{ ($stats['encadreurs'] ?? 0) }}</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Validateurs (Bibliothèque)</div>
+            <div class="stat-value">{{ $stats['validateurs'] ?? 0 }}</div>
+        </div>
+        <div class="stat-card accent">
+            <div class="stat-label">Mémoires (Total / Validés)</div>
+            <div class="stat-value">{{ $stats['total_memoires'] ?? 0 }} / {{ $stats['memoires_valides'] ?? 0 }}</div>
+        </div>
+    </div>
 
-    <h2>Actions</h2>
-    <ul>
-        <li><a href="{{ route('admin.users.index') }}">Créer et gérer les utilisateurs (rôles, filières, activation)</a></li>
-        <li><a href="{{ route('validations.index') }}">Consulter le circuit de validation par filière</a></li>
-    </ul>
+    <div class="actions-grid">
+        <div class="action-card">
+            <div>
+                <h2>Gestion des utilisateurs</h2>
+                <p>Créer des comptes (@eneam.uac.bj), attribuer un rôle ou une filière, et activer ou désactiver des utilisateurs.</p>
+            </div>
+            <div>
+                <a href="{{ route('admin.users.index') }}" class="btn">Gérer les utilisateurs</a>
+            </div>
+        </div>
 
-    <form method="POST" action="{{ route('logout') }}">
-        @csrf
-        <button type="submit">Déconnexion</button>
-    </form>
-</body>
-</html>
+        <div class="action-card">
+            <div>
+                <h2>Circuit de validation</h2>
+                <p>Accéder aux filières et superviser le traitement des mémoires.</p>
+            </div>
+            <div>
+                <a href="{{ route('validations.index') }}" class="btn btn-secondary">Voir les filières</a>
+            </div>
+        </div>
+    </div>
+</x-layout>

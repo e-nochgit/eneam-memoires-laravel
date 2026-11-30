@@ -4,6 +4,7 @@ use App\Http\Controllers\AdminUserController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\EncadreurController;
 use App\Http\Controllers\MemoireController;
+use App\Http\Controllers\MemoireDocumentController;
 use App\Http\Controllers\ValidationController;
 use Illuminate\Support\Facades\Route;
 
@@ -33,6 +34,11 @@ Route::post('/logout', [AuthController::class, 'logout'])
     ->name('logout');
 
 Route::middleware('auth')->group(function () {
+    // Consultation et téléchargement sécurisés des PDF selon les droits
+    Route::get('/memoires/{memoire}/consulter', [MemoireDocumentController::class, 'consulter'])->name('memoires.consulter');
+    Route::get('/memoires/{memoire}/pdf', [MemoireDocumentController::class, 'fluxPdf'])->name('memoires.pdf');
+    Route::get('/memoires/{memoire}/telecharger', [MemoireDocumentController::class, 'telecharger'])->name('memoires.telecharger');
+
     Route::get('/dashboard/etudiant', fn () => view('dashboards.etudiant'))
         ->middleware('role:etudiant')
         ->name('dashboard.etudiant');
@@ -66,6 +72,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/validations/{memoire}/valider', [ValidationController::class, 'valider'])->name('validations.valider');
         Route::post('/validations/{memoire}/rejeter', [ValidationController::class, 'rejeter'])->name('validations.rejeter');
         Route::post('/validations/{memoire}/visibilite', [ValidationController::class, 'toggleVisibilite'])->name('validations.visibilite');
+        Route::post('/validations/{memoire}/telechargement', [ValidationController::class, 'toggleTelechargement'])->name('validations.telechargement');
     });
 
     Route::middleware('role:admin')->group(function () {

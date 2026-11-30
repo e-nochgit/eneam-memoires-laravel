@@ -1,38 +1,66 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <title>Espace Encadreur — Mémoires ENEAM</title>
-</head>
-<body>
-    <h1>Espace Encadreur</h1>
-    <p>
-        Bienvenue <strong>{{ auth()->user()->name }}</strong>
-        @if ($filiere)
-            — Filière rattachée : <strong>{{ $filiere->code }} ({{ $filiere->nom }})</strong>
-        @else
-            — <span style="color: red;">Aucune filière rattachée (contactez l'administrateur)</span>
-        @endif
-    </p>
+<x-layout title="Espace Encadreur — Mémoires ENEAM">
+    <div class="page-header">
+        <div>
+            <h1>Espace Encadreur</h1>
+            <p class="page-subtitle">
+                Bienvenue <strong>{{ auth()->user()->name }}</strong>
+                @if ($filiere)
+                    — Filière rattachée : <span class="badge badge-info">{{ $filiere->code }} - {{ $filiere->nom }}</span>
+                @else
+                    — <span class="badge badge-danger">Aucune filière rattachée</span>
+                @endif
+            </p>
+        </div>
+    </div>
 
-    <h2>Aperçu de votre filière</h2>
-    <ul>
-        <li>Mémoires en attente / en vérification dans ma filière : <strong>{{ $stats['a_traiter_filiere'] }}</strong></li>
-        <li>Mémoires validés dans ma filière : <strong>{{ $stats['valides_filiere'] }}</strong></li>
-        <li>Total des mémoires de ma filière : <strong>{{ $stats['total_filiere'] }}</strong></li>
-        <li>Mémoires dont je suis l'encadreur direct : <strong>{{ $stats['mes_encadres'] }}</strong></li>
-    </ul>
+    <div class="stats-grid">
+        <div class="stat-card warn">
+            <div class="stat-label">À traiter dans ma filière</div>
+            <div class="stat-value">{{ $stats['a_traiter_filiere'] }}</div>
+        </div>
+        <div class="stat-card accent">
+            <div class="stat-label">Mémoires validés (filière)</div>
+            <div class="stat-value">{{ $stats['valides_filiere'] }}</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Total mémoires (filière)</div>
+            <div class="stat-value">{{ $stats['total_filiere'] }}</div>
+        </div>
+        <div class="stat-card accent">
+            <div class="stat-label">Mes étudiants encadrés</div>
+            <div class="stat-value">{{ $stats['mes_encadres'] }}</div>
+        </div>
+    </div>
 
-    <h2>Mes actions</h2>
-    <ul>
-        <li><a href="{{ route('encadreur.memoires.index') }}">Consulter et valider les mémoires de ma filière</a></li>
-        <li><a href="{{ route('encadreur.memoires.index', ['filtre' => 'mes_etudiants']) }}">Voir uniquement les mémoires de mes étudiants encadrés</a></li>
-        <li><a href="{{ route('encadreur.catalogue') }}">Consulter le catalogue des anciens mémoires validés</a></li>
-    </ul>
+    <div class="actions-grid">
+        <div class="action-card">
+            <div>
+                <h2>Mémoires de ma filière</h2>
+                <p>Consultez, vérifiez, validez ou rejetez uniquement les mémoires rattachés à votre filière.</p>
+            </div>
+            <div>
+                <a href="{{ route('encadreur.memoires.index') }}" class="btn">Gérer les mémoires de ma filière</a>
+            </div>
+        </div>
 
-    <form method="POST" action="{{ route('logout') }}">
-        @csrf
-        <button type="submit">Déconnexion</button>
-    </form>
-</body>
-</html>
+        <div class="action-card">
+            <div>
+                <h2>Mes étudiants encadrés</h2>
+                <p>Accédez directement aux dossiers des étudiants dont vous êtes le directeur de mémoire.</p>
+            </div>
+            <div>
+                <a href="{{ route('encadreur.memoires.index', ['filtre' => 'mes_etudiants']) }}" class="btn btn-secondary">Voir mes étudiants</a>
+            </div>
+        </div>
+
+        <div class="action-card">
+            <div>
+                <h2>Catalogue des anciens mémoires</h2>
+                <p>Recherchez et consultez les mémoires validés par filière et mots-clés.</p>
+            </div>
+            <div>
+                <a href="{{ route('encadreur.catalogue') }}" class="btn">Consulter le catalogue</a>
+            </div>
+        </div>
+    </div>
+</x-layout>

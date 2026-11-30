@@ -34,6 +34,9 @@
         <p><strong>{{ $memoires->count() }}</strong> mémoire(s) trouvé(s)</p>
 
         @foreach ($memoires as $memoire)
+            @php
+                $peutTelecharger = $memoire->peutEtreTelechargePar(auth()->user());
+            @endphp
             <div style="border: 1px solid #ccc; padding: 12px; margin-bottom: 12px;">
                 <h3>{{ $memoire->titre }}</h3>
                 <p>
@@ -45,6 +48,15 @@
                     <p><strong>Mots-clés :</strong> {{ $memoire->mots_cles }}</p>
                 @endif
                 <p>{{ $memoire->resume }}</p>
+
+                <p>
+                    <a href="{{ route('memoires.consulter', $memoire) }}">Consulter le PDF en ligne</a>
+                    @if ($peutTelecharger)
+                        | <a href="{{ route('memoires.telecharger', $memoire) }}">Télécharger le PDF</a>
+                    @else
+                        | <span><em>(Lecture seule — téléchargement non autorisé)</em></span>
+                    @endif
+                </p>
             </div>
         @endforeach
     @endif

@@ -44,8 +44,14 @@
                     <strong>Pages PDF :</strong> {{ $nbPages ?? 'Non détecté' }}
                 </p>
                 <p>
+                    <strong>Document :</strong>
+                    <a href="{{ route('memoires.consulter', $memoire) }}">Consulter le PDF</a> |
+                    <a href="{{ route('memoires.telecharger', $memoire) }}">Télécharger le PDF</a>
+                </p>
+                <p>
                     <strong>Statut :</strong> {{ $memoire->statut }} |
-                    <strong>Vue étudiants :</strong> {{ $memoire->acces_restreint ? 'Masquée (non publique)' : 'Autorisée si validé' }}
+                    <strong>Vue étudiants :</strong> {{ $memoire->acces_restreint ? 'Masquée (non publique)' : 'Visible si validé' }} |
+                    <strong>Téléchargement étudiants :</strong> {{ $memoire->telechargement_autorise ? 'Autorisé' : 'Lecture seule (sans téléchargement)' }}
                 </p>
 
                 @if ($memoire->motif_rejet)
@@ -81,13 +87,26 @@
                             <input type="checkbox" name="masquer_vue_publique" value="1" @checked($memoire->acces_restreint)>
                             Masquer la vue publique
                         </label>
+                        <label style="margin-left: 6px;">
+                            <input type="checkbox" name="interdire_telechargement" value="1" @checked(! $memoire->telechargement_autorise)>
+                            Lecture seule (sans téléchargement)
+                        </label>
                         <button type="submit">Valider</button>
                     </form>
+                </div>
 
-                    <form method="POST" action="{{ route('validations.visibilite', $memoire) }}" style="display: inline-block;">
+                <div style="margin-top: 8px;">
+                    <form method="POST" action="{{ route('validations.visibilite', $memoire) }}" style="display: inline-block; margin-right: 8px;">
                         @csrf
                         <button type="submit">
                             {{ $memoire->acces_restreint ? 'Autoriser la vue publique' : 'Empêcher la vue publique' }}
+                        </button>
+                    </form>
+
+                    <form method="POST" action="{{ route('validations.telechargement', $memoire) }}" style="display: inline-block;">
+                        @csrf
+                        <button type="submit">
+                            {{ $memoire->telechargement_autorise ? 'Passer en lecture seule (bloquer téléchargement)' : 'Autoriser le téléchargement' }}
                         </button>
                     </form>
                 </div>

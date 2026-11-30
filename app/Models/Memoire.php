@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -27,22 +26,24 @@ class Memoire extends Model
         'motif_rejet',
         'date_embargo',
         'acces_restreint',
-        'nb_vues',
+        'telechargement_autorise',
         'etudiant_id',
         'encadreur_id',
-        'validateur_id',
         'filiere_id',
         'annee_academique_id',
+        'validateur_id',
         'date_validation',
     ];
 
-    protected $casts = [
-        'taille_octets' => 'integer',
-        'acces_restreint' => 'boolean',
-        'nb_vues' => 'integer',
-        'date_embargo' => 'date',
-        'date_validation' => 'datetime',
-    ];
+    protected function casts(): array
+    {
+        return [
+            'date_embargo' => 'date',
+            'date_validation' => 'datetime',
+            'acces_restreint' => 'boolean',
+            'telechargement_autorise' => 'boolean',
+        ];
+    }
 
     public function etudiant(): BelongsTo
     {
@@ -54,11 +55,6 @@ class Memoire extends Model
         return $this->belongsTo(User::class, 'encadreur_id');
     }
 
-    public function validateur(): BelongsTo
-    {
-        return $this->belongsTo(User::class, 'validateur_id');
-    }
-
     public function filiere(): BelongsTo
     {
         return $this->belongsTo(Filiere::class);
@@ -66,7 +62,12 @@ class Memoire extends Model
 
     public function anneeAcademique(): BelongsTo
     {
-        return $this->belongsTo(AnneeAcademique::class, 'annee_academique_id');
+        return $this->belongsTo(AnneeAcademique::class);
+    }
+
+    public function validateur(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'validateur_id');
     }
 
     public function historiqueValidations(): HasMany
@@ -74,18 +75,39 @@ class Memoire extends Model
         return $this->hasMany(ValidationHistorique::class);
     }
 
-    public function estSousEmbargo(): bool
+    public function peutEtreConsultePar(User $user): bool
     {
-        return $this->date_embargo !== null && now()->startOfDay()->lt($this->date_embargo);
+        if (in_array($user->role, ['admin', 'validateur'], true)) {
+            return true;
+        }
+
+        if ($user->role === 'encadreur' && (int) $user->filiere_id === (int) $this->filiere_id) {
+            return true;
+        }
+
+        if ((int) $user->id === (int) $this->etudiant_id) {
+            return true;
+        }
+
+        return $this->statut === self::STATUT_VALIDE
+            && ! $this->acces_restreint
+            && ($this->date_embargo === null || $this->date_embargo->lte(now()->startOfDay()));
     }
 
-    public function scopePublie(Builder $query): Builder
+    public function peutEtreTelechargePar(User $user): bool
     {
-        return $query
-            ->where('statut', self::STATUT_VALIDE)
-            ->where(function (Builder $q) {
-                $q->whereNull('date_embargo')
-                    ->orWhere('date_embargo', '<=', now()->toDateString());
-            });
+        if (in_array($user->role, ['admin', 'validateur'], true)) {
+            return true;
+        }
+
+        if ($user->role === 'encadreur' && (int) $user->filiere_id === (int) $this->filiere_id) {
+            return true;
+        }
+
+        if ((int) $user->id === (int) $this->etudiant_id) {
+            return true;
+        }
+
+        return $this->peutEtreConsultePar($user) && $this->telechargement_autorise;
     }
 }

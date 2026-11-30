@@ -109,6 +109,14 @@
         <br>
 
         <div>
+            <label>
+                <input type="checkbox" name="interdire_telechargement" value="1" @checked(old('interdire_telechargement'))>
+                Lecture seule (visible aux étudiants mais sans possibilité de télécharger)
+            </label>
+        </div>
+        <br>
+
+        <div>
             <label for="fichier_pdf">Fichier PDF *</label><br>
             <input id="fichier_pdf" type="file" name="fichier_pdf" accept="application/pdf" required>
         </div>

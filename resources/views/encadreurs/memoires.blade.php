@@ -73,6 +73,11 @@
                         <strong>Année :</strong> {{ $memoire->anneeAcademique->libelle ?? '-' }} |
                         <strong>Pages PDF :</strong> {{ $nbPages ?? 'Non détecté' }}
                     </p>
+                    <p>
+                        <strong>Document :</strong>
+                        <a href="{{ route('memoires.consulter', $memoire) }}">Consulter le PDF</a> |
+                        <a href="{{ route('memoires.telecharger', $memoire) }}">Télécharger le PDF</a>
+                    </p>
                     <p><strong>Statut actuel :</strong> {{ $memoire->statut }}</p>
 
                     @if ($memoire->motif_rejet)

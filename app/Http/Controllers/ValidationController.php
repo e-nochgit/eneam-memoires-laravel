@@ -123,6 +123,7 @@ class ValidationController extends Controller
             'fichier_pdf' => ['required', 'file', 'mimes:pdf', 'max:20480'],
             'statut_initial' => ['required', 'in:soumis,en_verification,valide'],
             'masquer_vue_publique' => ['nullable', 'boolean'],
+            'interdire_telechargement' => ['nullable', 'boolean'],
         ], [
             'fichier_pdf.mimes' => 'Le document doit être exclusivement au format PDF.',
             'fichier_pdf.max' => 'La taille du fichier PDF ne doit pas dépasser 20 Mo.',
@@ -155,6 +156,7 @@ class ValidationController extends Controller
                 'taille_octets' => $tailleOctets,
                 'statut' => $statut,
                 'acces_restreint' => $request->boolean('masquer_vue_publique'),
+                'telechargement_autorise' => ! $request->boolean('interdire_telechargement'),
                 'etudiant_id' => $validated['etudiant_id'] ?? $request->user()->id,
                 'encadreur_id' => $validated['encadreur_id'],
                 'filiere_id' => $validated['filiere_id'],
@@ -203,6 +205,7 @@ class ValidationController extends Controller
         $validated = $request->validate([
             'commentaire' => ['nullable', 'string', 'max:1000'],
             'masquer_vue_publique' => ['nullable', 'boolean'],
+            'interdire_telechargement' => ['nullable', 'boolean'],
         ]);
 
         $ancienStatut = $memoire->statut;
@@ -212,6 +215,7 @@ class ValidationController extends Controller
                 'statut' => Memoire::STATUT_VALIDE,
                 'motif_rejet' => null,
                 'acces_restreint' => $request->boolean('masquer_vue_publique'),
+                'telechargement_autorise' => ! $request->boolean('interdire_telechargement'),
                 'validateur_id' => $request->user()->id,
                 'date_validation' => now(),
             ]);
@@ -282,6 +286,32 @@ class ValidationController extends Controller
             $nouvelEtatMasque
                 ? 'La vue de ce mémoire est maintenant masquée aux autres étudiants.'
                 : 'La vue de ce mémoire est maintenant visible aux étudiants.'
+        );
+    }
+
+    public function toggleTelechargement(Request $request, Memoire $memoire): RedirectResponse
+    {
+        $nouveauTelechargement = ! $memoire->telechargement_autorise;
+
+        $memoire->update([
+            'telechargement_autorise' => $nouveauTelechargement,
+        ]);
+
+        ValidationHistorique::create([
+            'memoire_id' => $memoire->id,
+            'acteur_id' => $request->user()->id,
+            'ancien_statut' => $memoire->statut,
+            'nouveau_statut' => $memoire->statut,
+            'commentaire' => $nouveauTelechargement
+                ? 'Téléchargement PDF autorisé pour les étudiants.'
+                : 'Téléchargement PDF désactivé (consultation en lecture seule uniquement).',
+        ]);
+
+        return back()->with(
+            'success',
+            $nouveauTelechargement
+                ? 'Le téléchargement de ce mémoire est maintenant autorisé.'
+                : 'Le téléchargement est maintenant désactivé (lecture seule uniquement).'
         );
     }
 
